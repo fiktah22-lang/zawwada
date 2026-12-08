@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>زوّادة</title>
+<meta name="theme-color" content="#3a0f2b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="زوّادة">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@500;800&display=swap">
+<style>
+html,body{margin:0;height:100%;background:#3a0f2b;font:500 17px/1.7 Tajawal,Tahoma,sans-serif;color:#2b1522}
+iframe{position:fixed;top:env(safe-area-inset-top,0px);left:0;width:100%;height:calc(100% - env(safe-area-inset-top,0px));border:0;background:#f6f3f5}
+form{background:#fff;border-radius:16px;padding:26px;max-width:400px;margin:12vh auto 0;width:calc(100% - 32px);box-sizing:border-box}
+h1{margin:8px 0 0;font-size:26px;font-weight:800}img{width:64px;border-radius:14px}
+input,button{font:inherit;width:100%;box-sizing:border-box;min-height:48px;border-radius:8px;padding:6px 12px;margin-top:10px}
+input{border:1px solid #cfc2ca;direction:ltr}button{border:0;background:#ffc928;font-weight:800;color:#3a0f2b}#e{color:#c9185b;margin:8px 0 0}
+</style>
+</head>
+<body>
+<form id="f" hidden>
+  <img src="icon-192.png" alt="">
+  <h1>زوّادة</h1>
+  <p>الصق رابط الموقع مرة واحدة، وهو الرابط الذي ينتهي بكلمة exec أو رابطك الخاص.</p>
+  <input id="u" aria-label="رابط الموقع" placeholder="https://script.google.com/macros/s/.../exec">
+  <p id="e" role="alert"></p>
+  <button>افتح الموقع</button>
+</form>
+<script>
+// رقم النشر (اختياري): ما بين /s/ و /exec في رابط جوجل سكريبت. إن كُتب هنا فلا يُطلب من أحد
+var DEPLOY = '';
+
+var okA = /^[\w-]{20,200}$/, okU = /^[a-f0-9]{40,80}$/;
+function read(k) {
+  var v = null;
+  try { v = localStorage.getItem(k); } catch (e) {}
+  if (!v) { var m = document.cookie.match(new RegExp('(?:^|; )' + k + '=([^;]*)')); v = m && m[1]; }
+  return v || '';
+}
+function save(k, v) {
+  try { localStorage.setItem(k, v); } catch (e) {}
+  document.cookie = k + '=' + v + '; max-age=31536000; path=' + location.pathname.replace(/[^\/]*$/, '') + '; secure; samesite=lax';
+}
+function open_(a, u) {
+  // الرمز الخاص لا يُرسل إلا إلى الموقع الذي حُفظ معه
+  if (u || a !== read('zw_a')) save('zw_u', u);
+  save('zw_a', a);
+  var i = document.createElement('iframe');
+  i.title = 'زوّادة';
+  i.allow = 'clipboard-write';
+  i.src = 'https://script.google.com/macros/s/' + a + '/exec' + (u ? '?u=' + u : '');
+  document.getElementById('f').hidden = true;
+  document.body.appendChild(i);
+}
+var q = new URLSearchParams(location.search), a = q.get('a') || DEPLOY || read('zw_a');
+var u = q.get('u') || (a === read('zw_a') ? read('zw_u') : '');
+if (!okU.test(u)) u = '';
+
+// على أندرويد يُربط ملف التطبيق. على آيفون يبقى الرابط الخاص كما هو في الشاشة الرئيسية
+if (!/iPhone|iPad|Macintosh/.test(navigator.userAgent)) {
+  var l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.appendChild(l);
+}
+if (okA.test(a)) open_(a, u); else document.getElementById('f').hidden = false;
+
+document.getElementById('f').onsubmit = function (ev) {
+  ev.preventDefault();
+  var t = document.getElementById('u').value, m = t.match(/\/s\/([\w-]+)\/exec/) || t.match(/[?&]a=([\w-]+)/), k = t.match(/[?&]u=([a-f0-9]+)/);
+  if (m && okA.test(m[1])) open_(m[1], k && okU.test(k[1]) ? k[1] : '');
+  else document.getElementById('e').textContent = 'الرابط غير صحيح. انسخه كاملًا من جوجل سكريبت.';
+};
+</script>
+</body>
+</html>
